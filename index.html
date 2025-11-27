@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Where Do You Stand in Zemuria? — Trails / Kiseki Alignment Quiz</title>
+  <style>
+    :root{
+      --orbal:#2c7fb8; /* orbal blue */
+      --sepia:#a67c52;
+      --bg:#0b1220;
+      --card:#08121a;
+      --muted:#9aa6b2;
+      --accent:#f5d07a;
+      --glass: rgba(255,255,255,0.03);
+      --glass-2: rgba(255,255,255,0.02);
+      --radius:14px;
+      --maxw:980px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 400px at 10% 10%, rgba(44,127,184,0.08), transparent),
+                  linear-gradient(180deg, #071022 0%, #05101a 60%);
+      color:#e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;align-items:center;justify-content:center;padding:36px;
+    }
+    .wrap{width:100%;max-width:var(--maxw);}    
+    header{display:flex;gap:18px;align-items:center;margin-bottom:18px}
+    .logo{width:84px;height:84px;border-radius:12px;background:linear-gradient(135deg,var(--orbal),#145a86);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 30px rgba(12,25,40,0.6);}
+    .logo svg{width:58px;height:58px;opacity:0.95}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    main.card{background:linear-gradient(180deg,var(--card),rgba(4,9,14,0.7));padding:18px;border-radius:16px;box-shadow:0 10px 40px rgba(3,8,14,0.8);} 
+
+    .question{background:var(--glass);padding:14px;border-radius:12px;margin:14px 0;display:grid;grid-template-columns:1fr;gap:8px}
+    .qtitle{font-weight:600}
+    .options{display:flex;flex-direction:column;gap:8px}
+    .option{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;background:var(--glass-2);cursor:pointer;border:1px solid transparent}
+    .option input{display:none}
+    .option:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(12,25,40,0.6)}
+    .option.selected{outline:2px solid rgba(125,210,255,0.12);border-color:rgba(125,210,255,0.06);}
+    .small{font-size:12px;color:var(--muted)}
+
+    .controls{display:flex;gap:8px;align-items:center;margin-top:12px}
+    button.btn{background:linear-gradient(180deg,var(--orbal),#1c6ea0);color:white;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);padding:8px 12px}
+
+    .results{margin-top:18px;padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));}
+    .barwrap{display:grid;grid-template-columns:1fr 56px;gap:10px;align-items:center;margin-top:8px}
+    .bar{height:12px;background:rgba(255,255,255,0.04);border-radius:8px;position:relative;overflow:hidden}
+    .bar .fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--orbal),#63b3ff);transform-origin:left}
+    .axislabel{font-size:12px;color:var(--muted)}
+
+    .result-card{display:flex;gap:12px;align-items:flex-start}
+    .result-icon{width:84px;height:84px;border-radius:12px;background:linear-gradient(135deg,var(--sepia),#6a4a33);display:flex;align-items:center;justify-content:center}
+    .result-body h2{margin:6px 0 6px 0}
+    .result-body p{margin:0;color:var(--muted)}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+
+    @media (max-width:720px){
+      body{padding:18px}
+      .logo{width:64px;height:64px}
+      .result-card{flex-direction:column;align-items:center}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo" aria-hidden>
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="10" fill="url(#g)"/><path d="M16 44C22 36 30 36 38 44" stroke="rgba(255,255,255,0.85)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 24C28 16 36 16 44 24" stroke="rgba(255,255,255,0.85)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <h1>Where do you stand in Zemuria?</h1>
+        <p class="lead">A Trails / Kiseki themed political‑alignment quiz — answer 12 questions to see which in‑world alignment fits you.</p>
+      </div>
+    </header>
+
+    <main class="card" id="quiz-card">
+      <form id="quiz">
+        <!-- Questions will be injected by JS -->
+      </form>
+
+      <div class="controls">
+        <button id="calc" class="btn" type="button">Reveal Result</button>
+        <button id="reset" class="ghost" type="button">Reset answers</button>
+        <button id="download" class="ghost" type="button">Download HTML</button>
+      </div>
+
+      <div id="results" class="results" hidden>
+        <!-- Results injected -->
+      </div>
+
+      <footer>
+        Tip: you can download this page and host it on GitHub Pages or Netlify.
+      </footer>
+    </main>
+  </div>
+
+<script>
+// ====== DATA MODEL ======
+const AXES = {
+  tradition: {label:'Tradition ⟶ Reform', min:-24, max:24},
+  national: {label:'National Power ⟶ Autonomy/Cosmopolitanism', min:-24, max:24},
+  order: {label:'Order/Security ⟶ Freedom/Rights', min:-24, max:24},
+  justice: {label:'Conservatism/Hierarchy ⟶ Social Justice/Equality', min:-24, max:24}
+};
+
+const QUESTIONS = [
+  {
+    id:'q1', title:'What role should nobility or hereditary elites play in society?',
+    opts:[
+      {t:'A',text:'Their authority should be preserved; tradition matters.',scores:{tradition:-2}},
+      {t:'B',text:'They may keep roles, but reforms are necessary.',scores:{tradition:+1}},
+      {t:'C',text:'All formal aristocratic power should be abolished.',scores:{tradition:+2}},
+      {t:'D',text:'Local groups (guilds, communities) should replace noble authority.',scores:{national:+1}}
+    ]
+  },
+  {
+    id:'q2', title:'How much power should a nation’s military hold?',
+    opts:[
+      {t:'A',text:'Strong military dominance maintains stability.',scores:{order:-2}},
+      {t:'B',text:'Military should be strong but under strict civilian control.',scores:{order:-1}},
+      {t:'C',text:'Limit military power to avoid abuses.',scores:{order:+1}},
+      {t:'D',text:'Military should be minimal; local groups/Bracers handle security.',scores:{order:+2}}
+    ]
+  },
+  {
+    id:'q3', title:'A region like Crossbell seeks independence. What’s your stance?',
+    opts:[
+      {t:'A',text:'Strongly oppose — unity first.',scores:{national:-2}},
+      {t:'B',text:'Oppose — stability matters.',scores:{national:-1}},
+      {t:'C',text:'Support — people have the right to govern themselves.',scores:{national:+1}},
+      {t:'D',text:'Strongly support — independence is a moral right.',scores:{national:+2}}
+    ]
+  },
+  {
+    id:'q4', title:'Immigration increases rapidly — what’s your view?',
+    opts:[
+      {t:'A',text:'Threatens national culture.',scores:{tradition:-2}},
+      {t:'B',text:'Should be regulated for stability.',scores:{tradition:-1}},
+      {t:'C',text:'Strengthens society via diversity.',scores:{national:+1}},
+      {t:'D',text:'Actively welcome; equal rights for all migrants.',scores:{justice:+2}}
+    ]
+  },
+  {
+    id:'q5', title:'What should be the priority of new orbal technologies?',
+    opts:[
+      {t:'A',text:'Military innovation & national strength.',scores:{national:-2}},
+      {t:'B',text:'Infrastructure & gradual modernization.',scores:{tradition:+1}},
+      {t:'C',text:'Public welfare and economic opportunity.',scores:{tradition:+1, justice:+1}},
+      {t:'D',text:'Universal access; tech as a human right.',scores:{tradition:+2, justice:+1}}
+    ]
+  },
+  {
+    id:'q6', title:'When unrest occurs (strikes, protests), what’s the response?',
+    opts:[
+      {t:'A',text:'Strong crackdowns—order above all.',scores:{order:-2}},
+      {t:'B',text:'Firm but proportionate response.',scores:{order:-1}},
+      {t:'C',text:'Dialogue first; minimize force.',scores:{order:+1}},
+      {t:'D',text:'Defend protest rights unless violence occurs.',scores:{order:+2}}
+    ]
+  },
+  {
+    id:'q7', title:'Who should make most decisions?',
+    opts:[
+      {t:'A',text:'Central government; unity is key.',scores:{national:-2}},
+      {t:'B',text:'Mostly central, with some local say.',scores:{national:-1}},
+      {t:'C',text:'Mostly local governments.',scores:{national:+1}},
+      {t:'D',text:'Local communities/guilds independent of states.',scores:{national:+2}}
+    ]
+  },
+  {
+    id:'q8', title:'How should power be distributed between commoners and nobles?',
+    opts:[
+      {t:'A',text:'Nobles/elite leadership is stabilizing.',scores:{justice:-2}},
+      {t:'B',text:'Meritocracy but maintain tradition.',scores:{justice:-1}},
+      {t:'C',text:'Commoners should gain political equality.',scores:{justice:+1}},
+      {t:'D',text:'Nobility is unjust; abolish hereditary privilege.',scores:{justice:+2}}
+    ]
+  },
+  {
+    id:'q9', title:'A neighboring nation grows aggressive. What do you support?',
+    opts:[
+      {t:'A',text:'Expand our power pre-emptively.',scores:{national:-2}},
+      {t:'B',text:'Strong defense; avoid unnecessary war.',scores:{national:-1}},
+      {t:'C',text:'Diplomacy first.',scores:{national:+1}},
+      {t:'D',text:'De-escalation and peacebuilding.',scores:{national:+2}}
+    ]
+  },
+  {
+    id:'q10', title:'How should wealth be managed?',
+    opts:[
+      {t:'A',text:'Market freedom & elite leadership.',scores:{justice:-2}},
+      {t:'B',text:'Open markets with mild regulation.',scores:{justice:-1}},
+      {t:'C',text:'Regulation protecting workers/commoners.',scores:{justice:+1}},
+      {t:'D',text:'Strong welfare state; equality prioritized.',scores:{justice:+2}}
+    ]
+  },
+  {
+    id:'q11', title:'Is foreign intervention justified?',
+    opts:[
+      {t:'A',text:'Yes, if it strengthens national destiny.',scores:{national:-2}},
+      {t:'B',text:'Only if stability is threatened.',scores:{national:-1}},
+      {t:'C',text:'Not unless local population requests help.',scores:{national:+1}},
+      {t:'D',text:'Never — sovereignty above all.',scores:{national:+2}}
+    ]
+  },
+  {
+    id:'q12', title:'Which institution best represents your values?',
+    opts:[
+      {t:'A',text:'Imperial/National government',scores:{national:-2}},
+      {t:'B',text:'Traditional aristocracy',scores:{tradition:-2}},
+      {t:'C',text:'Republic/democratic structures',scores:{tradition:+1, national:+1}},
+      {t:'D',text:'Bracer Guild / Non-state neutral groups',scores:{national:+2, order:+2}}
+    ]
+  }
+];
+
+const RESULTS = [
+  {id:'ereb_trad',title:'Erebonian Traditionalist',desc:'Believes in nobility, hierarchy, and national strength. Prefers order and tradition over sweeping reforms.'},
+  {id:'ereb_reform',title:'Erebonian Reformist',desc:'Supports measured reforms, civil rights for commoners, and balancing tradition with modern governance.'},
+  {id:'calvard_cosmo',title:'Calvard Cosmopolitan Progressive',desc:'Multicultural, pro-immigration, favors social justice and broad civil rights.'},
+  {id:'crossbell_aut',title:'Crossbell Autonomist',desc:'Values self-governance, local autonomy, and the protection of regional rights against empire.'},
+  {id:'liberl_mod',title:'Liberl Moderate / Humanitarian',desc:'Balanced, diplomatic, prioritizes civil liberties and stable democratic institutions.'},
+  {id:'guild_neutral',title:'Guild‑Minded Neutral',desc:'Suspicious of state power; prioritizes civil protections, neutral institutions, and community action.'},
+  {id:'imperial_exp',title:'Imperial Expansionist',desc:'Advocates national expansion, strong military, and centralized authority.'},
+  {id:'anti_emp_rev',title:'Anti‑Imperial Revolutionary',desc:'Anti-authoritarian, pro-reform, supports dismantling oppressive structures.'},
+  {id:'conserv_local',title:'Conservative Localist',desc:'Champion of local tradition and minimal interference from larger powers.'},
+  {id:'zem_prag',title:'Zemurian Pragmatist',desc:'Moderate across axes; prefers compromise and situational judgement.'}
+];
+
+// ====== UI / Rendering ======
+const form = document.getElementById('quiz');
+function createQuestion(q,idx){
+  const wrap = document.createElement('div');wrap.className='question';wrap.id=q.id;
+  const title = document.createElement('div');title.className='qtitle';title.textContent=(idx+1)+'. '+q.title;wrap.appendChild(title);
+  const opts = document.createElement('div');opts.className='options';
+  q.opts.forEach((o,i)=>{
+    const label = document.createElement('label');label.className='option';label.tabIndex=0;
+    const radio = document.createElement('input');radio.type='radio';radio.name=q.id;radio.value=i;radio.dataset.s = JSON.stringify(o.scores);
+    const left = document.createElement('div');left.style.minWidth='36px';left.style.fontFamily='var(--mono)';left.style.opacity='0.9';left.textContent=o.t;
+    const right = document.createElement('div');
+    const t = document.createElement('div');t.textContent=o.text;
+    const s = document.createElement('div');s.className='small';s.textContent='('+Object.keys(o.scores).map(k=>k+':'+o.scores[k]).join(', ')+')';
+    right.appendChild(t);right.appendChild(s);
+    label.appendChild(radio);label.appendChild(left);label.appendChild(right);
+    label.addEventListener('click',()=>{ selectOption(q.id,i); });
+    label.addEventListener('keydown',(e)=>{ if(e.key==='Enter' || e.key===' ') { e.preventDefault(); selectOption(q.id,i); } });
+    opts.appendChild(label);
+  });
+  wrap.appendChild(opts);
+  return wrap;
+}
+
+function renderQuestions(){
+  QUESTIONS.forEach((q,i)=>{ form.appendChild(createQuestion(q,i)); });
+}
+renderQuestions();
+
+function selectOption(qid,index){
+  const qel = document.getElementById(qid);
+  const labels = qel.querySelectorAll('.option');
+  labels.forEach((l,i)=>{ if(i===index) l.classList.add('selected'); else l.classList.remove('selected'); });
+  const radios = qel.querySelectorAll('input[type=radio]');
+  radios[index].checked=true;
+}
+
+// ====== CALCULATION ======
+function computeScores(){
+  const totals = {tradition:0, national:0, order:0, justice:0};
+  QUESTIONS.forEach(q=>{
+    const qel = document.getElementById(q.id);
+    const sel = qel.querySelector('input[type=radio]:checked');
+    if(!sel) return;
+    const s = JSON.parse(sel.dataset.s);
+    Object.keys(s).forEach(k=>{ totals[k] = (totals[k]||0) + s[k]; });
+  });
+  return totals;
+}
+
+function scoreToPct(val){
+  // max theoretical range -24..24 -> normalize to 0..100
+  const pct = Math.round(((val - (-24)) / (48)) * 100);
+  return Math.max(0,Math.min(100,pct));
+}
+
+function pickResult(totals){
+  // naive heuristic: find which archetype best matches axis directions
+  const T = totals.tradition; const N = totals.national; const O = totals.order; const J = totals.justice;
+  // choose candidates by thresholds
+  if(T <= -6 && O <= -4 && N <= -4 && J <= -2) return RESULTS.find(r=>r.id==='ereb_trad');
+  if(T >= 4 && N >= 4 && O >= 2 && J >= 2) return RESULTS.find(r=>r.id==='calvard_cosmo');
+  if(N >= 6 && O >= 3) return RESULTS.find(r=>r.id==='guild_neutral');
+  if(N <= -6 && O <= -4) return RESULTS.find(r=>r.id==='imperial_exp');
+  if(T >= 6 && N >= 6 && J <= -3) return RESULTS.find(r=>r.id==='conserv_local');
+  if(J >= 6 && O >=4 && N >=3) return RESULTS.find(r=>r.id==='anti_emp_rev');
+  // Crossbell/autonomy
+  if(N >= 6 && O >=2 && T >= -2) return RESULTS.find(r=>r.id==='crossbell_aut');
+  // Erebonian reformist
+  if(T > -6 && T < 4 && J > -2 && O >= -1) return RESULTS.find(r=>r.id==='ereb_reform');
+  // Liberl moderate
+  if(Math.abs(T) <=3 && Math.abs(N) <=3 && Math.abs(O)<=3 && Math.abs(J)<=3) return RESULTS.find(r=>r.id==='liberl_mod');
+  // fallback
+  return RESULTS.find(r=>r.id==='zem_prag');
+}
+
+// ====== RENDER RESULT ======
+const resultsEl = document.getElementById('results');
+document.getElementById('calc').addEventListener('click',()=>{
+  const totals = computeScores();
+  const result = pickResult(totals);
+  showResults(totals,result);
+});
+
+document.getElementById('reset').addEventListener('click',()=>{
+  document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
+  document.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));
+  resultsEl.hidden=true;resultsEl.innerHTML='';
+});
+
+function showResults(totals,result){
+  resultsEl.hidden=false;resultsEl.innerHTML='';
+  const rc = document.createElement('div');rc.className='result-card';
+  const icon = document.createElement('div');icon.className='result-icon';icon.innerHTML='<svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L2 7v6c0 5 5 9 10 9s10-4 10-9V7L12 2z" stroke="rgba(255,255,255,0.95)" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const body = document.createElement('div');body.className='result-body';
+  const h = document.createElement('h2');h.textContent=result.title;body.appendChild(h);
+  const p = document.createElement('p');p.textContent=result.desc;body.appendChild(p);
+  rc.appendChild(icon);rc.appendChild(body);
+  resultsEl.appendChild(rc);
+
+  // axis bars
+  Object.keys(AXES).forEach(k=>{
+    const wrap = document.createElement('div');wrap.style.marginTop='10px';
+    const lbl = document.createElement('div');lbl.className='axislabel';lbl.textContent=AXES[k].label;wrap.appendChild(lbl);
+    const bw = document.createElement('div');bw.className='barwrap';
+    const bar = document.createElement('div');bar.className='bar';
+    const fill = document.createElement('div');fill.className='fill';
+    const pct = scoreToPct(totals[k]);
+    fill.style.width=pct+'%';
+    bar.appendChild(fill);
+    const num = document.createElement('div');num.style.textAlign='right';num.innerHTML='<div style="font-weight:700">'+totals[k]+'</div><div class="small">'+pct+'%</div>';
+    bw.appendChild(bar);bw.appendChild(num);
+    wrap.appendChild(bw);
+    resultsEl.appendChild(wrap);
+  });
+
+  // short matchmaking: show closest canon characters (rough heuristic)
+  const match = document.createElement('div');match.style.marginTop='14px';
+  match.innerHTML='<div class="small">Closest character matches (approx):</div>';
+  const list = document.createElement('div');list.style.display='flex';list.style.gap='8px';list.style.marginTop='8px';
+  // naive matching using axes
+  const chars = [
+    {name:'Rean', weights:{tradition:0,national:0,order:0,justice:1}},
+    {name:'Lloyd', weights:{tradition:1,national:1,order:1,justice:1}},
+    {name:'Rufus', weights:{tradition:-2,national:-2,order:-1,justice:-2}},
+    {name:'Olivier', weights:{tradition:1,national:0,order:0,justice:-1}},
+    {name:'Estelle', weights:{tradition:2,national:1,order:1,justice:1}}
+  ];
+  const scores = chars.map(c=>{
+    const d = Math.abs(totals.tradition - (c.weights.tradition*4 || 0)) + Math.abs(totals.national - (c.weights.national*4 || 0)) + Math.abs(totals.order - (c.weights.order*4 || 0)) + Math.abs(totals.justice - (c.weights.justice*4 || 0));
+    return {name:c.name,dist:d};
+  }).sort((a,b)=>a.dist-b.dist).slice(0,3);
+  scores.forEach(s=>{ const b = document.createElement('div'); b.style.padding='8px 10px'; b.style.background='rgba(255,255,255,0.02)'; b.style.borderRadius='8px'; b.textContent=s.name; list.appendChild(b); });
+  match.appendChild(list);
+  resultsEl.appendChild(match);
+}
+
+// ====== DOWNLOAD SELF ======
+// create a download of the current document HTML so user can host it
+const downloadBtn = document.getElementById('download');
+downloadBtn.addEventListener('click',()=>{
+  const html = '<!doctype html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([html],{type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');a.href=url;a.download='trails_kiseki_quiz.html';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1500);
+});
+
+// keyboard: press Enter on focused question to reveal result
+document.addEventListener('keydown',(e)=>{ if(e.key==='Enter' && document.activeElement && document.activeElement.tagName==='BODY') { e.preventDefault(); document.getElementById('calc').click(); } });
+
+</script>
+</body>
+</html>
